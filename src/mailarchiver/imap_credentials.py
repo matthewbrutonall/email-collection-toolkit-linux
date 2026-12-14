@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Simson L. Garfinkel. All Rights Reserved.
 
-"""Native macOS Keychain and Windows Credential Manager access.
+"""Native macOS Keychain, Windows Credential Manager and Linux Secret Service access.
 
 Purpose: Store and retrieve IMAP secrets through native operating-system vaults.
 
@@ -16,6 +16,8 @@ Fundamental dependents:
 """
 import sys
 import re
+import threading
+import time
 from pathlib import Path
 from importlib import import_module
 
@@ -102,7 +104,39 @@ def native_keyring() -> KeyringBackend:
     if sys.platform == "win32":
         from keyring.backends.Windows import WinVaultKeyring  # pylint: disable=import-outside-toplevel
         return WinVaultKeyring()
-    raise RuntimeError("IMAP credential storage supports macOS and Windows only")
+    if sys.platform.startswith("linux"):
+        from keyring.backends.SecretService import Keyring as SecretServiceKeyring  # pylint: disable=import-outside-toplevel
+        backend = SecretServiceKeyring()
+        try:
+            SecretServiceKeyring.priority  # raises when no Secret Service (e.g. GNOME Keyring) is reachable
+        except Exception as error:  # pylint: disable=broad-exception-caught
+            raise RuntimeError("IMAP credential storage on Linux needs a running Secret Service "
+                               "such as GNOME Keyring or KWallet") from error
+        return backend
+    raise RuntimeError("IMAP credential storage supports macOS, Windows and Linux (Secret Service) only")
+
+
+_LINUX_VAULT_LOCK = threading.Lock()
+
+
+def _linux_get_password(account: ImapAccount) -> str | None:
+    """Read from the Secret Service one call at a time, retrying brief service glitches.
+
+    Parallel IMAP connections each ask for the password. GNOME Keyring has been seen to
+    answer one of several simultaneous calls with a nonexistent collection path, which
+    secretstorage raises as a non-keyring exception. Serialize and retry twice before
+    reporting it as an ordinary credential-store failure.
+    """
+    from secretstorage.exceptions import SecretStorageException  # pylint: disable=import-outside-toplevel
+    with _LINUX_VAULT_LOCK:
+        for attempt in range(3):
+            try:
+                return native_keyring().get_password(account.credential_ref, account.username)
+            except SecretStorageException as error:
+                if attempt == 2:
+                    raise KeyringError("Secret Service did not answer consistently") from error
+                time.sleep(0.25 * (attempt + 1))
+    return None
 
 
 def password_for(account: ImapAccount) -> str:
@@ -110,7 +144,12 @@ def password_for(account: ImapAccount) -> str:
     status = None
     failed = False
     try:
-        password = _development_password(python, account) if python else native_keyring().get_password(account.credential_ref, account.username)
+        if python:
+            password = _development_password(python, account)
+        elif sys.platform.startswith("linux"):
+            password = _linux_get_password(account)
+        else:
+            password = native_keyring().get_password(account.credential_ref, account.username)
     except KeyringError as error:
         status, failed = _native_status(error), True
         password = None
