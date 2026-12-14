@@ -1,5 +1,7 @@
 <!-- Copyright (C) 2026 Simson L. Garfinkel. All Rights Reserved. -->
 
+![Email from old computers, drives, floppy disks and mail servers flowing into one verified archive](linux-app/assets/hero.png)
+
 # Email Collection Toolkit
 
 > **This is the unofficial Linux edition** of Simson L. Garfinkel's
