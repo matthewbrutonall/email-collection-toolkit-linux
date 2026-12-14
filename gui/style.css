@@ -86,6 +86,7 @@ body.resizing-panes iframe { pointer-events: none; }
 #result-list .tabulator { height: 100%; border: 0; background: transparent; color: CanvasText; font: inherit; }
 #result-list .tabulator-header { display: none; }
 #result-list .tabulator-tableholder { background: transparent; }
+#result-list .tabulator-table { background: transparent; color: CanvasText; }
 #result-list .tabulator-row { min-height: 78px; border: 0; background: transparent; color: CanvasText; user-select: none; -webkit-user-select: none; }
 #result-list .tabulator-row.tabulator-selectable:hover { background: color-mix(in srgb, AccentColor 10%, transparent); }
 #result-list .tabulator-row.tabulator-selected { background: var(--selection); color: CanvasText; }
