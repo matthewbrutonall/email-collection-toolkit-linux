@@ -2,12 +2,13 @@
 
 ![Email from old computers, drives, floppy disks and mail servers flowing into one verified archive](linux-app/assets/hero.png)
 
-# Email Collection Toolkit
+# Email Collection Toolkit – Linux App
 
 > **This is the unofficial Linux edition** of Simson L. Garfinkel's
 > [Email Collection Toolkit](https://github.com/simsong/email-collection-toolkit).
-> It adds Linux keyring support, a Linux desktop launcher and an agent skill.
-> See **[LINUX.md](LINUX.md)** for installing and using it on Linux. The upstream README follows unchanged.
+> All credit for the toolkit goes to him. This fork adds what is needed to run it on
+> Linux: keyring support for IMAP downloads, a Linux desktop launcher and display fixes,
+> plus an agent skill. Details of each change are in **[LINUX.md](LINUX.md)**.
 
 ## Set it up with your AI agent
 
@@ -26,32 +27,28 @@ checksums to detect damage and a record of where every message was found.
 
 **Status: alpha.** It is safe to test with your email, and the archive format is
 stable. Usability and performance are still being improved, so it is not yet
-ready for production use. Feedback is welcome.
+ready for production use. The Linux edition is newer and less tested than the
+macOS and Windows apps it is based on. Feedback is welcome.
 
 ## What it reads
 
 - MBOX files, including Google Takeout exports
 - Maildir folders and `.eml` files
-- Apple Mail messages
+- Apple Mail messages (copied from a Mac)
 - Outlook `.pst` and `.ost` files
 - Emacs RMAIL (Babyl) files
 - IMAP accounts, including Gmail, read-only
 
 ## Desktop application
 
-We build traditional desktop applications for Windows and macOS. Both include
-an embedded Python runtime, so you do not need to install Python. Both applications bundle the Rust PST reader and the independent OST converter;
-Outlook and separate import-tool installations are not required.
+On Linux the desktop app runs from a checkout of this repository. The
+`linux-app/ect-linux` launcher opens it in a Qt window. There is no installer
+yet. Updates come with `git pull`, and virus scanning uses your system's ClamAV.
 
 The toolkit imports email from local files and downloads email from IMAP servers
 without changing the source mail. Messages are stored in MBOX files, typically
 two per year: one for messages sent by the archive owner and one for messages
 received. Large collections roll over into additional numbered files.
-
-Program updates use Sparkle on macOS and WinSparkle on Windows to check for new
-versions and download updates. The embedded ClamAV antivirus engine scans
-imported mail; its virus definitions can be updated when the system is online.
-See [Versioning and updating](#versioning-and-updating) for update choices.
 
 ## Goals
 
@@ -83,20 +80,24 @@ Available now:
 
 - Local import from MBOX, Emacs RMAIL Babyl, EML, Maildir, and complete Apple Mail
   `.emlx` messages.
-- Outlook PST import through the Rust reader and OST import through a separate
-  converter on macOS and Windows. These readers report partial extraction and reconstruction
-  limits; see [PST/OST reader limits](doc/PST_IMPORTER.md).
-- Read-only IMAP downloads on macOS and Windows through the standalone CLI,
-  including Gmail accounts that support password-based IMAP access.
+- Outlook PST import through the Rust reader, which you build once with `cargo`.
+  OST import through the separate converter has not been tested on Linux yet.
+  These readers report partial extraction and reconstruction limits; see
+  [PST/OST reader limits](doc/PST_IMPORTER.md).
+- Read-only IMAP downloads through the command line, with the password kept in
+  your desktop keyring (GNOME Keyring or KWallet), including Gmail accounts that
+  support password-based IMAP access.
 - Local search and message viewing, duplicate detection, source provenance,
   integrity verification, and interrupted-import recovery.
-- Embedded antivirus scanning and online virus-definition updates.
+- Antivirus scanning with your system's ClamAV, and online virus-definition updates.
 
 Still unfinished or planned:
 
 - Eudora-specific and general working IMAP-cache adapters, direct Gmail API/OAuth
   acquisition, and Microsoft 365 OAuth acquisition.
 - A desktop account-setup interface and scheduled IMAP downloads.
+- On Linux: dragging files into the window, native menus, and an installable
+  package (AppImage or `.deb`).
 - PDF/Office attachment text extraction, redacted derivatives, richer research
   reports, and archive sorting/repacking.
 
@@ -108,61 +109,59 @@ with their [research notebook](doc/research/name-matcher/README.md).
 
 ## Quick start
 
-**Desktop app:** Download and install the app below, open it, create a new
-archive, and point it at a folder or mail export (`.mbox`, `.eml`, Maildir,
-`.pst`/`.ost`, or Apple Mail). Your original files are never modified.
-
-**Command line:** Install with [uv](https://docs.astral.sh/uv/getting-started/installation/)
-and archive a folder of exported mail in a few commands:
+Install it as described under [Install](#install), then:
 
 ```sh
-uv tool install 'git+https://github.com/simsong/email-collection-toolkit.git'
-ect-create collection.mailarchive --owner sam@example.org
-ect-import --archive collection.mailarchive /path/to/exported-mail
-ect-search --archive collection.mailarchive budget
-ect verify collection.mailarchive
+.venv/bin/ect-create ~/mail.mailarchive --owner you@example.org
+.venv/bin/ect-import --archive ~/mail.mailarchive /path/to/exported-mail
+.venv/bin/ect-search --archive ~/mail.mailarchive budget
+.venv/bin/ect verify ~/mail.mailarchive
+linux-app/ect-linux ~/mail.mailarchive        # open the desktop app
 ```
+
+To download from an IMAP account instead, run
+`.venv/bin/ect import --archive ~/mail.mailarchive --imap` and answer the
+questions. The password is saved in your keyring, never in the archive.
+Your original files and mailboxes are never modified.
+
 Text search inside PDF and Office attachments, Gmail and Microsoft 365 sign-in
 without an app password, and redacted copies are planned.
 
 ## Install
 
-Download the signed installer for macOS (Apple Silicon) or Windows (x64 or ARM)
-from the [project website](https://simsong.github.io/email-collection-toolkit/).
-Python and the virus scanner are included; Windows also needs the Microsoft
-Edge WebView2 Runtime, which most Windows 10 and 11 computers already have.
-Then follow the
-[Quick start](https://simsong.github.io/email-collection-toolkit/quick-start/).
-
-To use the command line instead, install
-[uv](https://docs.astral.sh/uv/getting-started/installation/) and run:
+Tested on Ubuntu 24.04. You need [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and Python 3.12 or later.
 
 ```sh
-uv tool install 'git+https://github.com/simsong/email-collection-toolkit.git'
-ect-create collection.mailarchive --owner sam@example.org
-ect-import --archive collection.mailarchive /path/to/exported-mail
-ect-search --archive collection.mailarchive budget
-ect verify collection.mailarchive
+git clone https://github.com/matthewbrutonall/email-collection-toolkit-linux.git
+cd email-collection-toolkit-linux
+uv venv -p 3.12 .venv
+uv pip install -p .venv/bin/python -e . 'pywebview[qt]'
+.venv/bin/ect --version
 ```
 
-The command line uses ClamAV for virus scanning, which you install separately
-(for example `brew install clamav`), then run `ect update-definitions` once.
-Add `--no-scan` to try it without ClamAV.
-See [Command line](https://simsong.github.io/email-collection-toolkit/command-line/).
+Install it editable (`-e`): the desktop app loads its screens from the
+checkout's `gui/` folder.
+
+Optional:
+
+- **Virus scanning:** `sudo apt install clamav`, then run
+  `.venv/bin/ect update-definitions` once. Until then, add `--no-scan` to imports.
+- **Outlook PST files:** build the reader with `cargo build --release -p mct-importer`
+  and point the archive at it; see [LINUX.md](LINUX.md#install-ubuntu-2404-tested).
 
 ## Documentation
 
+- [LINUX.md](LINUX.md): what this edition changes, Linux setup and test results.
 - [User Manual](https://simsong.github.io/email-collection-toolkit/manual/):
   importing, searching, archive care, the command line, and troubleshooting.
+  It is written for the macOS and Windows apps, but the archive, the
+  command line and most of the desktop app work the same way on Linux.
 - [Command-line reference](doc/CLI_REFERENCE.md): every command and option.
 - [Release notes](doc/RELEASE_NOTES.md): what changed in each version.
 - [Developing](doc/DEVELOPING.md) and [Releasing](doc/RELEASING.md): building,
   testing, and publishing. The [documentation index](doc/README.md) covers how
   the archive works inside.
-
-Dragging diagnostics are disabled by default on macOS and Windows. Set
-`TEST_DRAGGING=1` only when reproducing a dragging bug report; see
-[test diagnostics](doc/END_TO_END_TESTING.md#finder-file-export-regression).
 
 ## Community
 
@@ -173,15 +172,20 @@ Dragging diagnostics are disabled by default on macOS and Windows. Set
 
 No Google account? Email `ect-announce+subscribe@googlegroups.com` or
 `ect-discuss+subscribe@googlegroups.com` and reply to the confirmation.
-Report bugs in the
-[issue tracker](https://github.com/simsong/email-collection-toolkit/issues), not on
-the lists, and suggest features in the
+
+Report problems that only happen on Linux in
+[this fork's issue tracker](https://github.com/matthewbrutonall/email-collection-toolkit-linux/issues).
+Report everything else in the
+[upstream issue tracker](https://github.com/simsong/email-collection-toolkit/issues), not on
+the lists, and suggest features in the upstream
 [Community Forum](https://github.com/simsong/email-collection-toolkit/discussions).
 
 ## Copyright and licenses
 
 Email Collection Toolkit is distributed under the [GNU GPL version 2 only](LICENSE).
-Additional licenses are available from the copyright holder.
+Additional licenses are available from the copyright holder, Simson L. Garfinkel.
+The Linux additions in this fork are by Matthew Bruton-All and are released under
+the same licence.
 
 Original project material is covered by [COPYRIGHT](COPYRIGHT). Vendored and
 separately licensed components are identified in
