@@ -7,6 +7,14 @@
 > It adds Linux keyring support, a Linux desktop launcher and an agent skill.
 > See **[LINUX.md](LINUX.md)** for installing and using it on Linux. The upstream README follows unchanged.
 
+## Set it up with your AI agent
+
+Copy and paste this into an agent that can work on your computer:
+
+```text
+Install the Linux edition of Email Collection Toolkit from https://github.com/matthewbrutonall/email-collection-toolkit-linux on my computer, following its LINUX.md. Check that uv and Python 3.12 or later are available, clone the repository, create a .venv and install it editable with the Qt extra (uv pip install -e . 'pywebview[qt]'), and verify that .venv/bin/ect --version works. Tell me how to create an archive, import mail and open the desktop app with linux-app/ect-linux. Do not import, download or open any of my email yet.
+```
+
 Email Collection Toolkit gathers email from old computers, backup drives, and
 mail accounts into one archive that you can search today and still read decades
 from now. It never changes the mail it reads. Messages are kept in standard MBOX
