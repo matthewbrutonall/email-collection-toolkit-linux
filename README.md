@@ -2,6 +2,11 @@
 
 # Email Collection Toolkit
 
+> **This is the unofficial Linux edition** of Simson L. Garfinkel's
+> [Email Collection Toolkit](https://github.com/simsong/email-collection-toolkit).
+> It adds Linux keyring support, a Linux desktop launcher and an agent skill.
+> See **[LINUX.md](LINUX.md)** for installing and using it on Linux. The upstream README follows unchanged.
+
 Email Collection Toolkit gathers email from old computers, backup drives, and
 mail accounts into one archive that you can search today and still read decades
 from now. It never changes the mail it reads. Messages are kept in standard MBOX
