@@ -1,5 +1,10 @@
 /* Copyright (C) 2026 Simson L. Garfinkel. All Rights Reserved. */
 
+/* Older Chromium builds (such as the one in Qt WebEngine on Linux) do not know
+   the AccentColor system colour; fall back to a fixed blue there. */
+:root { --accent: #2f6fdb; --accent-text: #ffffff; }
+@supports (color: AccentColor) { :root { --accent: AccentColor; --accent-text: AccentColorText; } }
+
 :root {
   color-scheme: light dark;
   font: 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
@@ -7,7 +12,7 @@
   --surface: color-mix(in srgb, Canvas 94%, CanvasText 6%);
   --border: color-mix(in srgb, CanvasText 18%, transparent);
   --muted: color-mix(in srgb, CanvasText 58%, transparent);
-  --selection: color-mix(in srgb, AccentColor 25%, Canvas);
+  --selection: color-mix(in srgb, var(--accent) 25%, Canvas);
 }
 
 * { box-sizing: border-box; }
@@ -30,7 +35,7 @@ body { display: flex; flex-direction: column; }
 .history-row { display: grid; grid-template-columns: 22px 1fr; gap: 8px; width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid var(--border); text-align: left; background: transparent; }
 .history-divider { padding: 10px 12px 4px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; border-bottom: 1px solid var(--border); }
 .history-divider.after-current { border-top: 1px solid CanvasText; }
-.history-row:hover { background: color-mix(in srgb, AccentColor 10%, transparent); }
+.history-row:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .history-row.selected { background: var(--selection); }
 .state-dot { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 22px; width: 22px; height: 22px; border-radius: 50%; background: #666; color: white; font-size: 16px; font-weight: 800; line-height: 1; }
 .state-dot.running, .state-dot.completed { background: #207a3a; }
@@ -51,8 +56,8 @@ body { display: flex; flex-direction: column; }
 .detail-heading p { margin: 0; color: var(--muted); }
 .state-badge { padding: 5px 9px; border-radius: 999px; background: var(--surface); font-weight: 650; text-transform: capitalize; }
 .progress-track { height: 10px; margin: 22px 0 7px; overflow: hidden; border-radius: 999px; background: var(--surface); }
-.progress-fill { height: 100%; background: AccentColor; }
-.progress-fill.indeterminate { width: 100% !important; opacity: .6; background: repeating-linear-gradient(135deg, AccentColor 0 8px, transparent 8px 16px); }
+.progress-fill { height: 100%; background: var(--accent); }
+.progress-fill.indeterminate { width: 100% !important; opacity: .6; background: repeating-linear-gradient(135deg, var(--accent) 0 8px, transparent 8px 16px); }
 .progress-caption { display: flex; justify-content: space-between; color: var(--muted); }
 .statistics { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 22px 0; }
 .stat { padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); }
