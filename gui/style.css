@@ -83,7 +83,7 @@ body.resizing-panes iframe { pointer-events: none; }
 #sort-direction { min-width: 30px; font-size: 16px; }
 #result-list { flex: 1; min-height: 0; }
 #result-list[hidden] { display: none; }
-#result-list .tabulator { height: 100%; border: 0; background: transparent; color: CanvasText; font: inherit; }
+#result-list.tabulator, #result-list .tabulator { height: 100%; border: 0; background: transparent; color: CanvasText; font: inherit; }
 #result-list .tabulator-header { display: none; }
 #result-list .tabulator-tableholder { background: transparent; }
 #result-list .tabulator-table { background: transparent; color: CanvasText; }
